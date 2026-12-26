@@ -1,4 +1,4 @@
-# 合光 2048
+# 2048
 
 Windows 10 / 11 上的离线 4×4 方块游戏。支持方向键、WASD 和鼠标拖动。游戏使用 C#、WinForms 和 GDI+，需要 .NET Framework 4.5 或更高版本，无需 Python、模型文件或在线服务。
 
