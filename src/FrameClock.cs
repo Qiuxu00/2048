@@ -5,7 +5,7 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32.SafeHandles;
 
-namespace Heguang
+namespace Game2048
 {
     // Frame deadlines are independent of the low-priority WinForms maintenance timer.
     // The worker only requests a paint. The UI thread owns all game and graphics state.

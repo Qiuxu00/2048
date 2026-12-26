@@ -2,12 +2,12 @@ using System.IO;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Drawing.Drawing2D;
-using Heguang;
+using Game2048;
 class CreateIcon
 {
     static void Main()
     {
-        using(var file=new BinaryWriter(File.Create("build/Heguang.ico")))
+        using(var file=new BinaryWriter(File.Create("build/2048.ico")))
         {
             int[] sizes={16,24,32,48,64,128,256};
             file.Write((short)0);file.Write((short)1);file.Write((short)sizes.Length);

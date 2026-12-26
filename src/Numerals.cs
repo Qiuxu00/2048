@@ -2,7 +2,7 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 
-namespace Heguang
+namespace Game2048
 {
     // Original outlines in a 52-unit cap height. Holes use even-odd fill.
     static class Numerals

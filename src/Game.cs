@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-namespace Heguang
+namespace Game2048
 {
     public enum Dir { Left, Up, Right, Down }
     public enum Result { Playing, Won, Lost }

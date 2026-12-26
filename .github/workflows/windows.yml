@@ -19,14 +19,12 @@ jobs:
           persist-credentials: false
       - name: Build, test and package
         shell: powershell
-        run: .\release.ps1
+        run: .\tools\build.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: 2048-Windows-release
           path: |
             release/2048-Setup.exe
             release/2048-Windows.zip
-            release/2048-Preview.zip
-            release/2048-Source.zip
             release/SHA256SUMS.txt
           if-no-files-found: error

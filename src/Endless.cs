@@ -1,7 +1,7 @@
 using System;
 using System.Threading;
 
-namespace Heguang
+namespace Game2048
 {
     public static class Endless
     {

@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Threading;
 
-namespace Heguang
+namespace Game2048
 {
     public sealed partial class Solver
     {

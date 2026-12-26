@@ -2,7 +2,7 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 
-namespace Heguang
+namespace Game2048
 {
     // Each plant has its own repeatable silhouette, independent of the game RNG.
     sealed class Plant : IDisposable

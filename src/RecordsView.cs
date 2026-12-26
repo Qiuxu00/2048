@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using System.Drawing;
 
-namespace Heguang
+namespace Game2048
 {
     public partial class Window
     {

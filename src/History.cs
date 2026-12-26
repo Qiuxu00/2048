@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
 
-namespace Heguang
+namespace Game2048
 {
     public sealed class Entry
     {
@@ -101,8 +101,15 @@ namespace Heguang
     {
         readonly string file;
         readonly Func<DateTime> now;
-        public History() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "Heguang2048","history.csv"),()=>DateTime.UtcNow) {}
+        public History() : this(DefaultFile(),()=>DateTime.UtcNow) {}
+        static string DefaultFile()
+        {
+            string root=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            // Continue using v1.0.0 records and their locks when upgrading.
+            string legacy=Path.Combine(root,"Heguang2048","history.csv");
+            if(File.Exists(legacy) || File.Exists(legacy+".lab")) return legacy;
+            return Path.Combine(root,"Qiuxu00","2048","history.csv");
+        }
         public History(string path,Func<DateTime> time) {file=path;now=time;}
         public List<Entry> Read() { return Update(null); }
         public List<Entry> Append(Game game)

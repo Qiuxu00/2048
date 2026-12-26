@@ -1,6 +1,6 @@
 using System;
 
-namespace Heguang
+namespace Game2048
 {
     public struct LabOptions
     {

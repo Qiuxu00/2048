@@ -1,6 +1,6 @@
 using System;
 
-namespace Heguang
+namespace Game2048
 {
     // All arguments are log2 ranks. Zeros break monotonicity but not a merge run.
     internal static class Heuristic

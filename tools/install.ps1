@@ -1,7 +1,7 @@
 param(
     [switch]$Uninstall,
     [string]$LocalFile = (Join-Path $PSScriptRoot '2048.exe'),
-    [string]$Directory = (Join-Path $env:LOCALAPPDATA 'Programs\Heguang2048'),
+    [string]$Directory = (Join-Path $env:LOCALAPPDATA 'Programs\2048'),
     [string]$Desktop = [Environment]::GetFolderPath('DesktopDirectory')
 )
 $ErrorActionPreference = 'Stop'
@@ -12,7 +12,9 @@ if ((Split-Path -Leaf $PSCommandPath) -eq 'uninstall.ps1') {
 $Directory = [IO.Path]::GetFullPath($Directory)
 $exe = Join-Path $Directory '2048.exe'
 $receipt = Join-Path $Directory 'uninstall.ps1'
-$link = Join-Path $Desktop 'Heguang 2048.lnk'
+$legacy = Join-Path $env:LOCALAPPDATA 'Programs\Heguang2048'
+$link = Join-Path $Desktop '2048.lnk'
+if ($Directory -eq $legacy) { $link = Join-Path $Desktop 'Heguang 2048.lnk' }
 $shell = New-Object -ComObject WScript.Shell
 $hasLink = Test-Path -LiteralPath $link
 $upgrade = Test-Path -LiteralPath $exe
@@ -23,7 +25,7 @@ if ($hasLink -and $shell.CreateShortcut($link).TargetPath -ne $exe) {
 }
 if ($managed) {
     $header = Get-Content -LiteralPath $receipt -TotalCount 1
-    if ($header -notmatch '^# Heguang2048 ([0-9A-F]{64})$') { throw 'Unrecognized uninstall.ps1. No changes made.' }
+    if ($header -notmatch '^# (?:Heguang)?2048 ([0-9A-F]{64})$') { throw 'Unrecognized uninstall.ps1. No changes made.' }
     $installedHash = $Matches[1]
     if ($upgrade -and (Get-FileHash -LiteralPath $exe).Hash -ne $installedHash) {
         throw 'Installed executable was replaced. No changes made.'
@@ -31,7 +33,7 @@ if ($managed) {
 } elseif ($upgrade) {
     # Legacy installs have only a shortcut and the game.
     if (!$hasLink -or [Reflection.AssemblyName]::GetAssemblyName($exe).Name -ne '2048' -or
-        ![Reflection.Assembly]::ReflectionOnlyLoad([IO.File]::ReadAllBytes($exe)).GetType('Heguang.Game')) {
+        $Directory -ne $legacy -or ![Reflection.Assembly]::ReflectionOnlyLoad([IO.File]::ReadAllBytes($exe)).GetType('Heguang.Game')) {
         throw 'Existing 2048.exe is not a recognized install.'
     }
 }
@@ -47,6 +49,16 @@ if ($Uninstall) {
     if ([IO.Directory]::GetFileSystemEntries($Directory).Length -eq 0) { [IO.Directory]::Delete($Directory) }
     Write-Output 'Uninstalled. Game history was kept.'
     return
+}
+$migrate = $false
+if (!$PSBoundParameters.ContainsKey('Directory') -and (Test-Path -LiteralPath "$legacy\uninstall.ps1") -and
+    (Test-Path -LiteralPath "$legacy\2048.exe")) {
+    $old = Get-Content -LiteralPath "$legacy\uninstall.ps1" -TotalCount 1
+    if ($old -match '^# Heguang2048 ([0-9A-F]{64})$' -and (Get-FileHash -LiteralPath "$legacy\2048.exe").Hash -eq $Matches[1]) {
+        $lock = [IO.File]::Open("$legacy\2048.exe",'Open','ReadWrite','None')
+        $lock.Dispose()
+        $migrate = $true
+    }
 }
 $expected = (Get-Content -Raw -LiteralPath "$LocalFile.sha256").Trim()
 if ($expected -notmatch '^[0-9a-f]{64}$') { throw 'Invalid SHA256' }
@@ -64,7 +76,7 @@ try {
     if (Test-Path -LiteralPath $license) {
         $body += [Environment]::NewLine + (([IO.File]::ReadAllLines($license) | ForEach-Object { '# ' + $_ }) -join [Environment]::NewLine)
     }
-    [IO.File]::WriteAllText($stage[1], "# Heguang2048 $expected" + [Environment]::NewLine + $body)
+    [IO.File]::WriteAllText($stage[1], "# 2048 $expected" + [Environment]::NewLine + $body)
     $shortcut = $shell.CreateShortcut($stage[2])
     $shortcut.TargetPath = $exe
     $shortcut.WorkingDirectory = $Directory
@@ -85,6 +97,7 @@ try {
     foreach ($path in $stage) {
         if (Test-Path -LiteralPath ($path+'.bak')) { Remove-Item -LiteralPath ($path+'.bak') }
     }
+    if ($migrate) { & $PSCommandPath -Uninstall -Directory $legacy -Desktop $Desktop }
     Write-Output "Installed $link"
 } finally {
     foreach ($path in $stage) {

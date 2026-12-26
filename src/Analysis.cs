@@ -6,7 +6,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.IO;
 
-namespace Heguang
+namespace Game2048
 {
     public partial class Window
     {
