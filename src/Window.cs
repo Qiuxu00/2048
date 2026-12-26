@@ -173,7 +173,7 @@ namespace Game2048
             if(game.Lab)
             {
                 if(action=="classic" && !game.Started){ResetMode(false);return;}
-                if(action=="mugen" || action=="invisible" || action=="echo"){ChangeLab(action);return;}
+                if(action=="mugen" || action=="invisible" || action=="echo" || action=="rift"){ChangeLab(action);return;}
                 if(action!="history" && action!="back" && action!="reset" && action!="cancel" && action!="new") return;
             }
             else if(HandleReview(action)) return;

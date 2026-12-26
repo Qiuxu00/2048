@@ -97,9 +97,9 @@ namespace Game2048
         // The face has a single flat tint. Only the shadow outside it varies.
         void MakeTile(int rank,int side,bool mono=false)
         {
-            Color c=rank==0?Art.C(0x79BDEB):Art.C(TileColors[rank]);
+            Color c=rank==OneFace?Color.White:rank==0?Art.C(0x79BDEB):Art.C(TileColors[rank]);
             if(mono) c=Neutral(c);
-            int opacity=rank==0?200:rank<3?101:rank<7?123:138;
+            int opacity=rank==OneFace?64:rank==0?200:rank<3?101:rank<7?123:138;
             int[] pixels=new int[side*side];
             for(int j=0;j<side;j++)
             for(int i=0;i<side;i++)
@@ -137,8 +137,8 @@ namespace Game2048
                     }
                     return;
                 }
-                string n=(1<<rank).ToString();
-                Color ink=rank<=2?Art.C(0x756450):Color.White;
+                string n=rank==OneFace?"1":(1<<rank).ToString();
+                Color ink=rank<=2 || rank==OneFace?Art.C(0x756450):Color.White;
                 Numerals.Draw(canvas,n,65,65,90,n.Length<3?42:36,mono?Neutral(ink):ink);
             }
         }
@@ -156,6 +156,7 @@ namespace Game2048
                 return;
             }
             if(rank==-2) rank=0; // Hidden spawn uses its own face, independent of the real value.
+            if(rank==Game.OneRank) rank=OneFace;
             bool mono=game.Echoing && replay==null;
             var faces=mono?echoTiles:tiles;
             if(faces[rank]==null) MakeTile(rank,tiles[1].Width,mono);
@@ -173,7 +174,8 @@ namespace Game2048
                 float inset=.45f/s, half=57.5f*side/130-inset;
                 using(var path=Round(x-half,y-half,2*half,2*half,TileRadius*side/130-inset))
                 {
-                    using(var baseFill=new SolidBrush(mono?Color.FromArgb(246,246,246):Ivory)) g.FillPath(baseFill,path);
+                    Color backing=rank==OneFace?Alpha(136,Color.White):mono?Color.FromArgb(246,246,246):Ivory;
+                    using(var baseFill=new SolidBrush(backing)) g.FillPath(baseFill,path);
                     if(!mono && replay==null && (patchCount>0 || (clearPlants!=null && y+half>plantTop)))
                     {
                         var save=g.Save();

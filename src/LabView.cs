@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Globalization;
 
 namespace Game2048
@@ -13,7 +14,7 @@ namespace Game2048
         static readonly Color Signal=Art.C(0xEF2424);
         List<Entry> labRecords=new List<Entry>();
         const int IntroHold=3190,IntroFade=850;
-        readonly Bitmap[] echoTiles=new Bitmap[18];
+        readonly Bitmap[] echoTiles=new Bitmap[OneFace+1];
         Bitmap echoGrid;
         Dir echoDirection;
 
@@ -23,6 +24,7 @@ namespace Game2048
             var options=game.Options;
             if(action=="mugen") options.Mugen=!options.Mugen;
             if(action=="echo") options.Echo=!options.Echo;
+            if(action=="rift") options.Rift=!options.Rift;
             if(action=="invisible") options.Invisible=(options.Invisible+1)%3;
             game.ConfigureLab(options);
             if(action=="mugen"){ClearGarden();SyncGarden(false);}
@@ -120,19 +122,28 @@ namespace Game2048
             g.DrawImageUnscaled(echoGrid,(int)Math.Round(47*s),(int)Math.Round(51*s));
             g.Restore(state);
         }
+        void DrawRift()
+        {
+            var color=game.Echoing?Color.FromArgb(80,80,80):Art.C(0xFA4246);
+            using(var pen=new Pen(color,7.5f){StartCap=LineCap.Round,EndCap=LineCap.Round})
+            {
+                g.DrawLine(pen,CX-Pitch,CY,CX+Pitch,CY);
+                g.DrawLine(pen,CX,CY-Pitch,CX,CY+Pitch);
+            }
+        }
         void LabSwitch(string id,string name,string level,int y,double points)
         {
             bool selected=points>0;
             if(!game.Started)
             {
-                hits[id]=new RectangleF(LeftEdge,y-34,Span,68);
-                if(hover==id) Rect(Alpha(120,Color.White),LeftEdge-6,y-32,Span+12,64);
+                hits[id]=new RectangleF(LeftEdge,y-26,Span,52);
+                if(hover==id) Rect(Alpha(120,Color.White),LeftEdge-6,y-25,Span+12,50);
             }
             TextAt(name,LeftEdge,y,16,Ink,true);
             if(selected) TextAt("+"+points.ToString("0.#",CultureInfo.InvariantCulture),RightEdge-86,y,14,Rust,true,1);
             Rect(selected?Ink:Alpha(28,Ink),RightEdge-68,y-15,68,30);
             TextAt(level,RightEdge-34,y,13,selected?Paper:Sub,true,0);
-            Rule(Line,LeftEdge,y+35,Span);
+            Rule(Line,LeftEdge,y+26,Span);
         }
         void DrawLab(long now,long age)
         {
@@ -159,9 +170,10 @@ namespace Game2048
                 if(age>430) DrawResult(age);
             }
             Rule(Line,LeftEdge,267,Span);
-            LabSwitch("mugen","MUGEN",option.Mugen?"ON":"OFF",302,option.Mugen?2:0);
-            LabSwitch("invisible","INVISIBLE",option.Invisible==0?"OFF":option.Invisible==1?"I":"II",372,option.InvisiblePoints);
-            LabSwitch("echo","ECHO",option.Echo?"ON":"OFF",442,option.Echo?3:0);
+            LabSwitch("mugen","MUGEN",option.Mugen?"ON":"OFF",293,option.Mugen?2:0);
+            LabSwitch("invisible","INVISIBLE",option.Invisible==0?"OFF":option.Invisible==1?"I":"II",345,option.InvisiblePoints);
+            LabSwitch("echo","ECHO",option.Echo?"ON":"OFF",397,option.Echo?3:0);
+            LabSwitch("rift","RIFT",option.Rift?"ON":"OFF",449,option.Rift?3.5:0);
             Button("history","HISTORY",LeftEdge,527,106,51);
             Button("reset","NEW GAME",LeftEdge+126,527,162,51,true);
             if(saveFailed || storageError) TextAt(saveFailed?"SAVE FAILED":"HISTORY UNAVAILABLE",LeftEdge,601,12,Rust,true);

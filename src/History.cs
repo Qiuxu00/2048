@@ -155,7 +155,7 @@ namespace Game2048
                             if(a.Length==2 && int.TryParse(a[0],out tile) && tile>=2 && tile<=131072 &&
                                 (tile&(tile-1))==0 &&
                                 double.TryParse(a[1],NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out difficulty) &&
-                                difficulty>=0 && difficulty<=7 && difficulty*2==Math.Truncate(difficulty*2))
+                                difficulty>=0 && difficulty<=10.5 && difficulty*2==Math.Truncate(difficulty*2))
                                 list.Add(new Entry{MaxTile=tile,Difficulty=difficulty});
                         }
                     bool save=game!=null && game.Lab && !game.Active && !game.Saved;

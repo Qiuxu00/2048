@@ -10,7 +10,8 @@ namespace Game2048
         int SlideMs=148,SettleMs=118;
         struct Path
         {
-            public int To,Rank;
+            public int To,Rank,Arrival;
+            public bool Crosses,Horizontal;
             public PointF Origin;
         }
         readonly Path[] tracks=new Path[16];
@@ -66,22 +67,28 @@ namespace Game2048
             trackCount=0;Array.Clear(joins,0,16);
             for(int line=0;line<4;line++)
             {
-                int dest=-1,prev=0;
+                int count=0,prev=0;
                 for(int j=0;j<4;j++)
                 {
                     int from=Index(line,j,d), rank=priorWide==null?Board.At(before,from):priorWide[from];
                     if(rank==0) continue;
-                    if(rank==prev){joins[Index(line,dest,d)]=true;prev=0;}
-                    else {dest++;prev=rank;}
+                    bool merge;
+                    int arrival=rank;
+                    int dest=Endless.Place(game.Options.Rift,line,j,ref arrival,ref count,ref prev,out merge);
+                    int to=Index(line,dest,d);
+                    if(merge) joins[to]=true;
                     // Keep II masked until contact, including the move that unlocks it.
                     int face=priorDelays!=null && priorDelays[from]>0 ? -2 : rank;
-                    tracks[trackCount++]=new Path{To=Index(line,dest,d),Rank=face,Origin=origins[from]};
+                    tracks[trackCount++]=new Path{To=to,Rank=face,Origin=origins[from],
+                        Arrival=face==-2 ? -2 : arrival,Horizontal=d==Dir.Left || d==Dir.Right,
+                        Crosses=game.Options.Rift && (line==1 || line==2) && j>=2 && dest<2 && rank!=Game.MugenRank};
                 }
             }
             moved=now;wasAnimating=true;Fast(true);refresh.Interval=frameClock.Available?30:16;
         }
         void DrawBoard(long elapsed,long age)
         {
+            if(game.Options.Rift) DrawRift();
             if(elapsed<SlideMs && trackCount>0)
             {
                 float t=Ease(elapsed);
@@ -89,7 +96,16 @@ namespace Game2048
                 {
                     Path p=tracks[i];
                     PointF pos=Position(p,t);
-                    Tile(p.Rank,pos.X,pos.Y,1,0);
+                    if(!p.Crosses){Tile(p.Rank,pos.X,pos.Y,1,0);continue;}
+                    float offset=p.Horizontal?pos.X-CX:pos.Y-CY;
+                    float end=p.Horizontal?X(p.To)-CX:Y(p.To)-CY;
+                    Tile(offset*end>=0?p.Arrival:p.Rank,pos.X,pos.Y,1,0);
+                    float pulse=1-Math.Abs(offset)/56;
+                    if(pulse>0 && !game.Echoing)
+                    {
+                        using(var outline=Round(pos.X-56,pos.Y-56,112,112,18))
+                        using(var pen=new Pen(Alpha((int)(116*pulse),Signal),2.4f)) g.DrawPath(pen,outline);
+                    }
                 }
                 return;
             }

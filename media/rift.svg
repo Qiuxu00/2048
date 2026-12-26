@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="title desc">
+  <title id="title">2048 — INSANE LAB / RIFT</title>
+  <desc id="desc">A red fracture cuts through the title and a four by four board. Maximum difficulty 10.5. No undo, no hints, no review.</desc>
+  <defs>
+    <radialGradient id="heat" cx="78%" cy="50%" r="52%">
+      <stop stop-color="#b00719"/><stop offset=".36" stop-color="#480511"/><stop offset=".76" stop-color="#17070c"/><stop offset="1" stop-color="#0b090c"/>
+    </radialGradient>
+    <pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".9" fill="#ffd3c9" opacity=".15"/>
+    </pattern>
+    <pattern id="warning" width="17" height="16" patternUnits="userSpaceOnUse" patternTransform="skewX(-29)">
+      <path d="M0 0h11v16H0z" fill="#ff3443"/>
+    </pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <g id="digits" fill-rule="evenodd">
+      <path d="M0 55V30L30 0H108L137 29V78L53 135H137V175H0V116L93 53V39H44V55Z"/>
+      <path transform="translate(153)" d="M0 30L30 0H109L139 30V145L109 175H30L0 145ZM46 39V136H93V39Z"/>
+      <path transform="translate(304)" d="M0 96L65 0H127V97H145V134H127V175H82V134H0ZM45 97H82V42Z"/>
+      <path transform="translate(461)" d="M0 28L28 0H111L139 28V70L121 87L139 104V147L111 175H28L0 147V104L18 87L0 70ZM45 36V69H94V36ZM45 105V139H94V105Z"/>
+    </g>
+    <clipPath id="upper"><path d="M-30 -5H640V63L-30 113Z"/></clipPath>
+    <clipPath id="lower"><path d="M-30 119L640 69V190H-30Z"/></clipPath>
+    <rect id="cell" x="-37" y="-37" width="74" height="74" rx="9" stroke="#9a3841" stroke-width="1.5"/>
+    <g id="row"><use xlink:href="#cell" x="-129"/><use xlink:href="#cell" x="-43"/><use xlink:href="#cell" x="43"/><use xlink:href="#cell" x="129"/></g>
+    <path id="rift" d="M-86 0H86M0 -86V86" fill="none" stroke-linecap="round"/>
+    <style>
+      text { font-family:Arial,Helvetica,sans-serif; font-weight:900 }
+      .mono { font-family:Consolas,'Liberation Mono',monospace; font-weight:700; letter-spacing:2px }
+      @media (prefers-reduced-motion:no-preference) {
+        .pulse { animation:breathe 3s ease-in-out infinite }
+        @keyframes breathe { 0%,100% {opacity:.5} 50% {opacity:1} }
+      }
+    </style>
+  </defs>
+  <path fill="url(#heat)" d="M0 0h1200v440H0z"/>
+  <path fill="url(#dots)" d="M0 0h1200v440H0z"/>
+  <g fill="none" stroke="#f53745" opacity=".32">
+    <circle cx="935" cy="220" r="247"/><circle cx="935" cy="220" r="256" stroke-dasharray="1 9" stroke-width="6"/>
+    <path d="M935 0v440M680 220h520M698 0l474 440M698 440L1172 0" opacity=".5"/>
+  </g>
+  <g fill="#ff3948">
+    <path d="M44 45h68v23H44z" fill="url(#warning)"/>
+    <text x="128" y="68" font-size="31" letter-spacing="4">INSANE LAB</text>
+    <path d="M385 57H536" stroke="#90212d" stroke-width="2"/>
+    <text x="649" y="68" font-size="31" letter-spacing="5" text-anchor="end">RIFT</text>
+  </g>
+  <g transform="translate(46 102)">
+    <use xlink:href="#digits" fill="#e51b32" transform="translate(-4 6)"/>
+    <use xlink:href="#digits" clip-path="url(#upper)" fill="#fff6eb" x="5"/>
+    <use xlink:href="#digits" clip-path="url(#lower)" fill="#fff6eb" x="-4"/>
+    <path fill="#ff192f" d="M-46 117L681 59 225 101Z"/>
+    <path stroke="#ffbbae" stroke-width="1.5" d="M-29 116L628 65"/>
+  </g>
+  <text x="46" y="330" class="mono" fill="#f7deda" font-size="22" textLength="598" lengthAdjust="spacing">NO UNDO  /  NO HINTS  /  NO REVIEW</text>
+  <path fill="url(#warning)" d="M46 372H332V388H46Z"/>
+  <text x="353" y="388" font-size="19" class="mono" fill="#ff6570">DIFFICULTY</text>
+  <text x="646" y="397" font-size="61" fill="#ff3948" text-anchor="end">10.5</text>
+  <g transform="translate(935 220) rotate(-8)">
+    <rect x="-180" y="-180" width="360" height="360" rx="20" stroke="#fa293f" stroke-width="2" fill="#11090f"/>
+    <g fill="#2d1119">
+      <use xlink:href="#row" y="-129"/><use xlink:href="#row" y="-43"/><use xlink:href="#row" y="43"/><use xlink:href="#row" y="129"/>
+    </g>
+    <g fill="#781323"><use xlink:href="#cell" x="43" y="-43"/><use xlink:href="#cell" x="-129" y="129"/></g>
+    <g text-anchor="middle" font-size="31" fill="#dc8586">
+      <text x="-129" y="-118">64</text><text x="-43" y="-118">16</text><text x="43" y="-118">4</text>
+      <text x="-129" y="-32">32</text><text x="43" y="-32" fill="#fff4e8">512</text><text x="129" y="-32">2</text>
+      <text x="-129" y="54">128</text><text x="43" y="54">8</text><text x="129" y="54">1</text>
+      <text x="-129" y="139" fill="#fff4e8" font-size="27">1024</text><text x="-43" y="140">256</text><text x="43" y="140">16</text><text x="129" y="140">4</text>
+      <g font-size="41" fill="#ffd6d1"><text x="-43" y="-29">?</text><text x="-43" y="57">?</text></g>
+    </g>
+    <path transform="translate(129 -129)" d="M0 0C-32 -41 -32 41 0 0S32 41 0 0" fill="none" stroke="#ff6570" stroke-width="5"/>
+    <use xlink:href="#rift" class="pulse" stroke="#ff1427" stroke-width="30" filter="url(#glow)"/>
+    <use xlink:href="#rift" stroke="#ff152a" stroke-width="10"/>
+    <use xlink:href="#rift" stroke="#ffebcd" stroke-width="3"/>
+  </g>
+</svg>

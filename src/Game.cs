@@ -135,6 +135,7 @@ namespace Game2048
         public bool Infinity {get;private set;}
         public bool Reached {get {return Infinity && MaxTile>=2048;}}
         public int MaxTile {get {
+            if(Lab) return 1<<labPeak;
             int peak=0;
             for(int i=0;i<16;i++) peak=Math.Max(peak,Rank(i));
             return 1<<peak;
@@ -207,7 +208,8 @@ namespace Game2048
             if(extended || Lab)
             {
                 after=new int[16];
-                if(!Endless.Slide(Wide ?? Cells(),d,after,Concealment,nextDelays)) return false;
+                if(!Endless.Slide(Wide ?? Cells(),d,after,Concealment,nextDelays,Options.Rift,
+                    Lab && !extended ? Generated : null)) return false;
                 next=Occupancy(after);
             }
             else
@@ -239,11 +241,15 @@ namespace Game2048
                         Concealment=nextDelays;
                     }
                     Wide=after;
-                    if(Endless.Stuck(after)) State=Reached?Result.Won:Result.Lost;
+                    if(Lab) RememberPeak();
+                    if(Endless.Stuck(after,Options.Rift)) State=Reached?Result.Won:Result.Lost;
                 }
                 else if(Board.Stuck(next)) State=Board.Won(next)?Result.Won:Result.Lost;
             }
-            if(!extended) CountNewTiles(next,last);
+            // Halving invalidates the conservation formula. Lab counts actual
+            // merges in Slide and adds exactly one random spawn here.
+            if(!extended && Lab) Generated[after[last]]++;
+            else if(!extended) CountNewTiles(next,last);
             Tiles=next; Current=new Turn(Tiles); Spawned=last;
             if(!Active) {stop=now; Teaching=false; previous.Clear();}
             return true;

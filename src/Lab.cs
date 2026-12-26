@@ -4,15 +4,17 @@ namespace Game2048
 {
     public struct LabOptions
     {
-        public bool Mugen,Echo;
+        public bool Mugen,Echo,Rift;
         public int Invisible;
         public double InvisiblePoints {get{return Invisible==1 ? 0.5 : Invisible;}}
-        public double Difficulty {get{return (Mugen?2:0)+InvisiblePoints+(Echo?3:0);}}
+        public double Difficulty {get{return (Mugen?2:0)+InvisiblePoints+(Echo?3:0)+(Rift?3.5:0);}}
     }
 
     public sealed partial class Game
     {
-        public const int MugenRank=-1;
+        // Zero is reserved for an empty cell, -2 for the masked sprite.
+        public const int MugenRank=-1, OneRank=-3;
+        int labPeak;
         public bool Lab {get;private set;}
         public LabOptions Options {get;private set;}
         public int Remaining {get;private set;}
@@ -51,18 +53,23 @@ namespace Game2048
             Remaining=20;
             Wide=(int[])opening.Clone();
             if(options.Mugen) Wide[replacement]=MugenRank;
+            labPeak=0;
+            RememberPeak();
             Array.Clear(Generated,0,Generated.Length);
             for(int i=0;i<16;i++) if(Wide[i]>0 && Wide[i]<=11) Generated[Wide[i]]++;
             Tiles=Occupancy(Wide);
             Current=new Turn(Tiles);
         }
-        // Wide is authoritative. For spawning every occupied cell needs a
-        // nonzero nibble. The marker cancels in the pre-2048 flower counts.
+        void RememberPeak()
+        {
+            for(int i=0;i<16;i++) labPeak=Math.Max(labPeak,Wide[i]);
+        }
+        // Wide holds actual ranks. Spawning only needs nonzero occupancy.
         static ulong Occupancy(int[] cells)
         {
             ulong result=0;
             for(int i=0;i<16;i++)
-                result|=(ulong)(cells[i]==MugenRank?12:Math.Min(15,cells[i]))<<(4*i);
+                result|=(ulong)(cells[i]==MugenRank?12:cells[i]==OneRank?1:Math.Min(15,cells[i]))<<(4*i);
             return result;
         }
         public bool Move(Dir d)

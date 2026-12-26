@@ -71,7 +71,8 @@ namespace Game2048
         }
 
         Bitmap backdrop,desk,grid;
-        readonly Bitmap[] tiles=new Bitmap[18];
+        const int OneFace=18;
+        readonly Bitmap[] tiles=new Bitmap[OneFace+1];
         void DropArt()
         {
             ReleaseEcho();
